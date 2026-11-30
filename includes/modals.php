@@ -597,10 +597,9 @@ $renderItemOwnersCell = function($item, $usersMap) use ($editorShareAllowed) {
                 $totalUserCount = count($allUsers);
                 $totalCatCount = count($cats);
 
-                // 基于业务版本实体精准聚合存储 (0毫秒·免递归扫盘)
-                $storageRow = $db->query("SELECT SUM(file_size) as total_html, SUM(rp_size) as total_rp FROM versions")->fetch();
-                $bytesHtml = (int)($storageRow['total_html'] ?? 0);
-                $bytesRp = (int)($storageRow['total_rp'] ?? 0);
+                // 基于 Blob 内容寻址清单精准聚合真实物理占用 (0毫秒·免递归扫盘)
+                $bytesHtml = (int)DB::value("SELECT COALESCE(SUM(file_size), 0) FROM (SELECT stored_hash, MAX(file_size) AS file_size FROM version_files WHERE rel_path != 'prototype.rp' GROUP BY stored_hash)");
+                $bytesRp = (int)DB::value("SELECT COALESCE(SUM(file_size), 0) FROM (SELECT stored_hash, MAX(file_size) AS file_size FROM version_files WHERE rel_path = 'prototype.rp' GROUP BY stored_hash)");
                 $bytesOther = (file_exists(DB_FILE) ? (int)filesize(DB_FILE) : 0);
                 $bytesTotal = $bytesHtml + $bytesRp + $bytesOther;
 
