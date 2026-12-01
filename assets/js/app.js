@@ -694,6 +694,18 @@ function buildWorkspaceUpdateMetaHtml(authorName, time) {
     return '';
 }
 
+var EXTERNAL_LINK_IFRAME_SANDBOX = 'allow-scripts allow-same-origin allow-forms allow-modals allow-downloads allow-popups allow-popups-to-escape-sandbox allow-top-navigation-by-user-activation';
+
+function syncPreviewFrameSandbox(frameEl, isExternalLink) {
+    if (!frameEl) return;
+    if (isExternalLink) {
+        frameEl.setAttribute('sandbox', EXTERNAL_LINK_IFRAME_SANDBOX);
+    } else {
+        frameEl.removeAttribute('sandbox');
+    }
+}
+window.syncPreviewFrameSandbox = syncPreviewFrameSandbox;
+
 // 选中项目 (isUserDirectClick: 仅当用户在工作台左侧手动显式点击时为 true；可选第 5 参数 replaceHistory 为 true 时原地替换历史项)
 function selectItem(itemId, el, targetVerName, isUserDirectClick) {
     var $el = $(el);
@@ -873,6 +885,9 @@ function selectItem(itemId, el, targetVerName, isUserDirectClick) {
     // 加载 iframe 或展示空引导 / 外链落地卡片
     if (type === 'link' && target === '_blank') {
         $('#placeholder').hide();
+        if (typeof syncPreviewFrameSandbox === 'function' && typeof document.getElementById === 'function') {
+            syncPreviewFrameSandbox(document.getElementById('myFrame'), false);
+        }
         $('#myFrame').hide().attr('src', 'about:blank');
         updateTopActionsState(false, type);
         var safeHref = esc(href || '');
@@ -900,6 +915,9 @@ function selectItem(itemId, el, targetVerName, isUserDirectClick) {
     } else if (href) {
         $('#placeholder').hide();
         $('#noVersionPlaceholder').hide();
+        if (typeof syncPreviewFrameSandbox === 'function' && typeof document.getElementById === 'function') {
+            syncPreviewFrameSandbox(document.getElementById('myFrame'), type === 'link');
+        }
         $('#myFrame').show();
         $('#myFrame').attr('src', href);
         updateTopActionsState(true, type);
@@ -919,6 +937,9 @@ function selectItem(itemId, el, targetVerName, isUserDirectClick) {
         } catch(e){}
     } else {
         $('#placeholder').hide();
+        if (typeof syncPreviewFrameSandbox === 'function' && typeof document.getElementById === 'function') {
+            syncPreviewFrameSandbox(document.getElementById('myFrame'), false);
+        }
         $('#myFrame').hide().attr('src', 'about:blank');
         updateTopActionsState(false, type);
         var isCanManage = $('body').hasClass('can-manage');
@@ -1053,6 +1074,9 @@ function onTopVersionChange(selectEl) {
 
     // 重新加载 iframe
     if (href) {
+        if (typeof syncPreviewFrameSandbox === 'function' && typeof document.getElementById === 'function') {
+            syncPreviewFrameSandbox(document.getElementById('myFrame'), false);
+        }
         $('#myFrame').attr('src', href);
 
         // 静默上报工作台原型访问审计日志
@@ -1624,7 +1648,13 @@ function openAnnotationLink(id) {
         }
         $(node).closest('.category-group').removeClass('collapsed');
         selectItem(target.item_id, node, isLink ? '' : target.version_name, false, true);
-        if (target.page_url && !isLink) document.getElementById('myFrame').src = target.page_url;
+        if (target.page_url && !isLink) {
+            var previewFrame = typeof document.getElementById === 'function' ? document.getElementById('myFrame') : null;
+            if (typeof syncPreviewFrameSandbox === 'function') {
+                syncPreviewFrameSandbox(previewFrame, false);
+            }
+            if (previewFrame) previewFrame.src = target.page_url;
+        }
         if (typeof window.setActiveAnnotationHash === 'function') {
             window.setActiveAnnotationHash(id);
         } else {

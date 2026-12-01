@@ -1125,7 +1125,7 @@ foreach ($cats as $cat) {
                 <?php endif; ?>
             </div>
             <div class="empty-placeholder" id="noVersionPlaceholder" style="display:none;"></div>
-            <iframe name="myFrame" id="myFrame" sandbox="allow-scripts allow-same-origin allow-forms allow-modals allow-downloads allow-popups allow-popups-to-escape-sandbox allow-top-navigation-by-user-activation"></iframe>
+            <iframe name="myFrame" id="myFrame"></iframe>
             <div id="watermarkOverlay" class="watermark-overlay" style="display:none;"></div>
 
             <!-- 右侧可折叠批注抽屉 (350px) -->

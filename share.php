@@ -612,7 +612,10 @@ Auth::recordAccessLog($item['id'], $item['name'], $curVerName, 'share');
     <main class="share-viewport" id="shareViewport">
         <?php if (!empty($entryFile)): ?>
             <?php $isWatermarkActive = (Auth::getSetting('global_watermark_enabled', '0') === '1'); ?>
-            <iframe id="shareFrame" src="<?php echo htmlspecialchars($entryFile); ?>" sandbox="allow-scripts allow-same-origin allow-forms allow-modals allow-downloads allow-popups allow-popups-to-escape-sandbox allow-top-navigation-by-user-activation"></iframe>
+            <?php $shareFrameSandboxAttr = (($item['type'] ?? 'project') === 'link')
+                ? ' sandbox="allow-scripts allow-same-origin allow-forms allow-modals allow-downloads allow-popups allow-popups-to-escape-sandbox allow-top-navigation-by-user-activation"'
+                : ''; ?>
+            <iframe id="shareFrame" src="<?php echo htmlspecialchars($entryFile); ?>"<?php echo $shareFrameSandboxAttr; ?>></iframe>
             <?php if ($isWatermarkActive): ?>
                 <div id="shareWatermarkOverlay" class="watermark-overlay"></div>
             <?php endif; ?>
