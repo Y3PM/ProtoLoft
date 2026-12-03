@@ -206,7 +206,7 @@
     }
 
     function normalizeFolderPath(file, prefix) {
-        var rel = String((file && (file._relativePath || file.webkitRelativePath || file.name)) || '').replace(/\\/g, '/').replace(/^\/+/, '');
+        var rel = String((file && (file.webkitRelativePath || file.relativePath || file._relativePath || file.name)) || '').replace(/\\/g, '/').replace(/^\/+/, '');
         if (prefix && rel.indexOf(prefix) === 0) rel = rel.slice(prefix.length);
         return rel.replace(/^\/+/, '');
     }

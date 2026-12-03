@@ -7,6 +7,10 @@
 
 ## 发布前修复（全新版本，未发布）
 
+- 2026-12-03（3.3.0 拖拽文件夹秒传子目录路径丢失修复）：
+  - **修复 `ProtoZipDedup` 文件夹路径属性优先级** (`assets/js/zip-dedup.js`)：`admin.js` 拖拽文件夹遍历（`readFileSystemEntry`）将路径写入 `file.relativePath`（`file.webkitRelativePath` 为空串），而原 `normalizeFolderPath()` 仅读取 `file._relativePath || file.webkitRelativePath || file.name`，导致 HTTPS 环境下拖拽文件夹命中秒传时所有子目录（`resources/`、`files/` 等）被拍平为纯文件名并引发 `asset.php` 404。现已修正为 `file.webkitRelativePath || file.relativePath || file._relativePath || file.name`，与 `admin.js` 的 `getPrototypeFilePath()` 保持一致。
+  - **新增回归并纳入统一测试门禁** (`.dev/tests/zip_dedup_folder_path_regression.js`, `.dev/tests/run_all_tests.py`)：覆盖拖拽文件夹、`<input webkitdirectory>` 与 `_relativePath` 场景；`node --check assets/js/zip-dedup.js`、`zip_dedup_folder_path`（7 项）、`folder_upload_and_changelog_regression.js`（50 项）与 `blob_dedup`（14 项）全部通过；线上已按错误路径落盘的既有版本（如 `v11`）需在更新 `assets/js/zip-dedup.js` 后重新覆盖发布一次。
+
 - 2026-11-27（3.3.0 全局 Blob 去重存储、前端秒传与审查收口 · 经用户明确授意升级次版本号至 3.3.0）：
   - **全局内容寻址 Blob 池** (`includes/config.php`, `includes/db.php`, `includes/storage.php`, `includes/zip_handler.php`, `includes/actions/versions.php`, `asset.php`, `includes/prototype_context.php`, `includes/mcp_service.php`)：新增 `data/blobs/` 两级分桶实体池与 `blobs`（记录 `raw_hash -> stored_hash` 净化注入映射）、`version_files` 清单表及 `asset_gc` 引用计数回收；同项目多版本与跨项目共用模板/PDF/图片及 `.rp` 底稿全站仅存一份；`asset.php` 直接使用内容哈希作为强 `ETag` 跨版本复用缓存；修复并发删版与发布事务的 GC 竞态（写锁内清除新引用的 `asset_gc` 队列并复核物理文件）。
   - **前端本地 ZIP/文件夹解析秒传** (`assets/js/zip-dedup.js`, `assets/js/admin.js`, `api.php`, `index.php`, `includes/lang/{zh-CN,zh-TW,en}.php`)：纯原生 JS 读取 ZIP Central Directory 与 `DecompressionStream` 流式解压、或直接读取文件夹 `File`（优先 `_relativePath` 并剥离公共父目录），使用 `crypto.subtle.digest('SHA-256')` 与 `blob_check` 比对后仅打包上传差异文件；纯 HTTP 非 `localhost` 或不支持格式自动无感降级。

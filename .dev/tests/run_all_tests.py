@@ -238,6 +238,13 @@ SUITES = [
         "type": "python"
     },
     {
+        "id": "zip_dedup_folder_path",
+        "name": "拖拽与选择文件夹秒传子目录路径保留回归",
+        "cmd": ["node", str(TESTS_DIR / "zip_dedup_folder_path_regression.js")],
+        "needs_php": False,
+        "type": "node"
+    },
+    {
         "id": "profile_avatar",
         "name": "个人头像八种造型、独立配色与多角色保存",
         "cmd": ["python3", "-B", str(TESTS_DIR / "profile_avatar_regression.py")],
